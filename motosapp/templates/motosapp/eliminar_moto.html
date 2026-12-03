@@ -8,11 +8,55 @@
     <p>⚠️ ¿Seguro que quieres eliminar la moto <strong>{{ moto.nombre }}</strong> ({{ moto.marca }})?</p>
     <p class="subtitle">Esta acción no se puede deshacer.</p>
 </div>
-<form method="post">
+<form
+    id="form-eliminar-moto"
+    method="post"
+    data-api-url="{% url 'api_moto_detalle' moto.pk %}"
+>
     {% csrf_token %}
     <div class="form-actions">
         <button type="submit" class="btn btn-red">Sí, eliminar</button>
         <a href="{% url 'detalle_moto' moto.pk %}" class="btn btn-gray">Cancelar</a>
     </div>
 </form>
+<div id="error-eliminar-moto" class="errorlist" role="alert" hidden></div>
+
+<script>
+    const formularioEliminarMoto = document.getElementById('form-eliminar-moto');
+    const errorEliminarMoto = document.getElementById('error-eliminar-moto');
+
+    formularioEliminarMoto.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const boton = formularioEliminarMoto.querySelector('button[type="submit"]');
+        boton.disabled = true;
+        errorEliminarMoto.hidden = true;
+        errorEliminarMoto.textContent = '';
+
+        try {
+            const respuesta = await fetch(formularioEliminarMoto.dataset.apiUrl, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': formularioEliminarMoto.querySelector(
+                        '[name=csrfmiddlewaretoken]'
+                    ).value
+                }
+            });
+
+            if (!respuesta.ok) {
+                errorEliminarMoto.textContent = 'No se pudo eliminar la moto.';
+                errorEliminarMoto.hidden = false;
+                boton.disabled = false;
+                return;
+            }
+
+            window.location.href = "{% url 'lista_motos' %}";
+        } catch (error) {
+            errorEliminarMoto.textContent =
+                'No se pudo conectar con el servidor. Intenta nuevamente.';
+            errorEliminarMoto.hidden = false;
+            boton.disabled = false;
+        }
+    });
+</script>
 {% endblock %}

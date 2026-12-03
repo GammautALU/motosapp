@@ -186,7 +186,8 @@
             Ingresa tus credenciales para continuar.
         </p>
 
-        <form id="formLogin">
+        <form id="formLogin" action="{% url 'login_web' %}" method="post">
+            {% csrf_token %}
 
             <label for="username">Usuario:</label>
             <input
@@ -230,10 +231,13 @@
             mensaje.className = '';
 
             try {
-                const respuesta = await fetch('/api/login/', {
+                const respuesta = await fetch(formulario.action, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': formulario.querySelector(
+                            '[name=csrfmiddlewaretoken]'
+                        ).value
                     },
                     body: JSON.stringify({
                         username: username,
@@ -244,8 +248,6 @@
                 const datos = await respuesta.json();
 
                 if (respuesta.ok) {
-                    sessionStorage.setItem('token', datos.token);
-
                     mensaje.textContent = 'Inicio de sesión correcto';
                     mensaje.className = 'exito';
 

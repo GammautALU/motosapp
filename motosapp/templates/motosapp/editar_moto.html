@@ -5,7 +5,12 @@
 {% block content %}
 <h1>Editar moto</h1>
 <p class="subtitle">Modificando: <strong>{{ moto.nombre }}</strong></p>
-<form method="post" enctype="multipart/form-data">
+<form
+    id="form-editar-moto"
+    method="post"
+    enctype="multipart/form-data"
+    data-api-url="{% url 'api_moto_detalle' moto.pk %}"
+>
     {% csrf_token %}
     {{ form.as_p }}
     <div class="form-actions">
@@ -13,4 +18,54 @@
         <a href="{% url 'lista_motos' %}" class="btn btn-gray">Cancelar</a>
     </div>
 </form>
+<div id="error-editar-moto" class="errorlist" role="alert" hidden></div>
+
+<script>
+    const formularioEditarMoto = document.getElementById('form-editar-moto');
+    const errorEditarMoto = document.getElementById('error-editar-moto');
+
+    formularioEditarMoto.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const boton = formularioEditarMoto.querySelector('button[type="submit"]');
+        boton.disabled = true;
+        errorEditarMoto.hidden = true;
+        errorEditarMoto.textContent = '';
+
+        try {
+            const respuesta = await fetch(formularioEditarMoto.dataset.apiUrl, {
+                method: 'PUT',
+                headers: {
+                    'X-CSRFToken': formularioEditarMoto.querySelector(
+                        '[name=csrfmiddlewaretoken]'
+                    ).value
+                },
+                body: new FormData(formularioEditarMoto)
+            });
+
+            if (!respuesta.ok) {
+                let detalle = '';
+                try {
+                    const errores = await respuesta.json();
+                    detalle = Object.values(errores).flat().join(' ');
+                } catch (error) {
+                    detalle = '';
+                }
+
+                errorEditarMoto.textContent =
+                    detalle || 'No se pudo actualizar la moto.';
+                errorEditarMoto.hidden = false;
+                boton.disabled = false;
+                return;
+            }
+
+            window.location.href = "{% url 'lista_motos' %}";
+        } catch (error) {
+            errorEditarMoto.textContent =
+                'No se pudo conectar con el servidor. Intenta nuevamente.';
+            errorEditarMoto.hidden = false;
+            boton.disabled = false;
+        }
+    });
+</script>
 {% endblock %}

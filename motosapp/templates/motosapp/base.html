@@ -41,15 +41,21 @@
         }
         .brand { color: white; font-size: 22px; font-weight: 800; text-decoration: none; letter-spacing: 1px; }
         .brand span { color: var(--primary); }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
         .nav-links a {
             color: #d1d5db;
             text-decoration: none;
-            margin-left: 22px;
+            margin-left: 0;
             font-weight: 600;
             padding: 8px 4px;
             border-bottom: 2px solid transparent;
             transition: all .2s;
         }
+        .logout-form { margin: 0; }
         .nav-links a:hover { color: white; border-bottom-color: var(--primary); }
         .nav-links a:focus-visible, .btn:focus-visible {
             outline: 3px solid #fdba74;
@@ -139,8 +145,8 @@
         @media (max-width: 640px) {
             .navbar { height: auto; min-height: 64px; padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
             .brand { font-size: 20px; }
-            .nav-links { display: flex; gap: 14px; }
-            .nav-links a { margin-left: 0; font-size: 14px; }
+            .nav-links { gap: 14px; }
+            .nav-links a { font-size: 14px; }
             .container { margin: 20px 12px; padding: 22px 18px; border-radius: 12px; }
             h1 { font-size: 26px; }
             .page-header { align-items: flex-start; }
@@ -156,6 +162,10 @@
     <nav class="navbar">
         <a href="{% url 'lista_motos' %}" class="brand">🏍️ Moto<span>Shop</span></a>
         <div class="nav-links">
+            <form id="logout-form" class="logout-form" action="{% url 'cerrar_sesion' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-red">Cerrar sesión</button>
+            </form>
             <a href="{% url 'lista_motos' %}">Catálogo</a>
             <a href="{% url 'crear_moto' %}">Nueva Moto</a>
         </div>
@@ -166,5 +176,35 @@
     </main>
 
     <footer>MotoShop · Tienda de motocicletas</footer>
+    <script>
+        const formularioLogout = document.getElementById('logout-form');
+
+        formularioLogout.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const boton = formularioLogout.querySelector('button[type="submit"]');
+            boton.disabled = true;
+
+            try {
+                const respuesta = await fetch(formularioLogout.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': formularioLogout.querySelector(
+                            '[name=csrfmiddlewaretoken]'
+                        ).value
+                    }
+                });
+
+                if (!respuesta.ok) {
+                    throw new Error('No se pudo cerrar la sesión.');
+                }
+
+                window.location.href = "{% url 'login_pagina' %}";
+            } catch (error) {
+                window.alert(error.message);
+                boton.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

@@ -6,7 +6,7 @@ from .models import Moto
 class MotoForm(forms.ModelForm):
     class Meta:
         model = Moto
-        fields = ['nombre', 'marca', 'anio', 'cilindrada', 'precio']
+        fields = ['nombre', 'marca', 'anio', 'cilindrada', 'precio', 'imagen']
 
     def clean_anio(self):
         anio = self.cleaned_data['anio']
@@ -26,7 +26,3 @@ class MotoForm(forms.ModelForm):
             raise forms.ValidationError('El precio debe ser mayor que cero.')
         return precio
 
-
-class MotoEditarForm(MotoForm):
-    """Formulario independiente para editar (hereda las validaciones)."""
-    pass
